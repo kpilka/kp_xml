@@ -1,0 +1,11 @@
+{
+  "name": "dbt-postgres-env",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "dev",
+  "workspaceFolder": "/workspace",
+  "containerEnv": {
+    "DBT_PROFILES_DIR": "/workspace/profiles"
+  },
+  "postCreateCommand": "pip install -r /workspace/requirements.txt",
+  "postAttachCommand": "dbt --version"
+}

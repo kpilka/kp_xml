@@ -1,0 +1,56 @@
+version: 2
+
+models:
+  - name: user_cart_date_spend
+    description: >
+      Aggregates total spend per user per cart_date by joining stage_carts and stage_products.
+      Each row represents the total monetary value of a user's cart for a given date.
+
+    columns:
+      - name: user_id
+        description: "Unique identifier for the user."
+        tests:
+          - not_null
+          - relationships: # Ensures user_id exists in stage_users table
+              to: ref('stage_users')
+              field: id
+
+      - name: cart_date
+        description: "Date of the cart activity."
+        tests:
+          - not_null
+
+      - name: total_spend
+        description: "Total amount spent (sum of quantity * price)."
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: numeric
+
+
+    tests:
+      - unique:
+          column_name: "user_id || '-' || cart_date"
+  
+  - name: user_total_spend
+    description: >
+        Aggregates the total monetary spend per user across all carts by summing
+        quantity * price from stage_carts joined to stage_products.
+
+    columns:
+      - name: user_id
+        description: "Unique identifier for the user."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stage_users')
+              field: id
+
+      - name: total_spend
+        description: "Total spend for the user across all recorded carts."
+        tests:
+          - not_null
+
+    tests:
+      - unique:
+          column_name: user_id

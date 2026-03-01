@@ -1,0 +1,83 @@
+version: 2
+
+models:
+  - name: stage_users
+    description: >
+      Staging model for raw users. Normalizes column names and exposes the
+      ingestion timestamp for downstream models.
+    columns:
+      - name: id
+        description: Primary key for the user
+        tests:
+          - not_null
+          - unique
+
+      - name: username
+        description: Username chosen by the user
+        tests:
+          - not_null
+
+      - name: email
+        description: User email address
+        tests:
+          - not_null
+
+      - name: load_timestamp
+        description: Timestamp when the record was ingested from the raw API
+
+  - name: stage_products
+    description: >
+      Staging model for raw products. Includes product fields and the ingestion timestamp.
+    columns:
+      - name: id
+        description: Product ID
+        tests:
+          - not_null
+          - unique
+
+      - name: title
+        description: Product title
+        tests:
+          - not_null
+
+      - name: price
+        description: Product price
+
+      - name: description
+        description: Product description
+
+      - name: category
+        description: Product category
+
+      - name: image
+        description: Product image URL
+
+      - name: load_timestamp
+        description: Timestamp when the record was ingested from the raw API
+
+  - name: stage_carts
+    description: >
+      Staging model for raw carts. Normalizes userId -> user_id and exposes load_timestamp.
+    columns:
+      - name: id
+        description: Cart ID
+        tests:
+          - not_null
+
+      - name: user_id
+        description: Normalized user identifier from raw.userId
+        tests:
+          - not_null
+
+      - name: cart_date
+        description: Date when the cart was recorded
+
+      - name: products
+        description: JSON array of products and quantities
+
+      - name: load_timestamp
+        description: Timestamp when the record was ingested from the raw API
+    
+    tests:
+      - unique:
+          column_name: "id || '-' || user_id || '-' || cart_date || '-' || product_id || '-' || load_timestamp"

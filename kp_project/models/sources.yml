@@ -1,0 +1,75 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Raw data from APIs and external systems
+    database: dbt_dev
+    schema: raw
+    tables:
+      - name: raw_products
+        description: Raw product data from fake store API
+        columns:
+          - name: id
+            description: Product ID
+            tests:
+              - not_null
+          - name: title
+            description: Product title
+            tests:
+              - not_null
+          - name: price
+            description: Product price
+          - name: description
+            description: Product description
+          - name: category
+            description: Product category
+          - name: image
+            description: Product image URL
+        tests:
+          # Composite uniqueness: each user should appear only once per snapshot
+          - unique:
+              column_name: "id || '-' || load_timestamp"
+
+      - name: raw_carts
+        description: Raw carts data from fake store API
+        columns:
+          - name: id
+            description: Cart ID
+            tests:
+              - not_null
+          - name: userId
+            description: User ID (note the original case from the API)
+            quote: true          # <-- IMPORTANT: force "userId" quoting in generated SQL
+            tests:
+              - not_null
+          - name: date
+            description: Cart creation date
+            tests:
+              - not_null
+          - name: products
+            description: Array of products in the cart, with productId and quantity
+        tests:
+          # Composite uniqueness: each user should appear only once per snapshot
+          - unique:
+              column_name: "id || '-' || \"userId\" || '-' || date || '-' || load_timestamp"
+
+      - name: raw_users
+        description: Raw user data from fake store API
+        columns:
+          - name: id
+            description: User ID
+            tests:
+              - not_null
+          - name: username
+            description: User's username
+            tests:
+              - not_null
+          - name: email
+            description: User email address
+            tests:
+              - not_null
+
+        tests:
+          # Composite uniqueness: each user should appear only once per snapshot
+          - unique:
+              column_name: "id || '-' || username || '-' || email || '-' || load_timestamp"
