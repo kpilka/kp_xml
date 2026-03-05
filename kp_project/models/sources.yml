@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw          # your loader writes to raw.<table>
+    tables:
+      - name: etd_products_simple
+        description: "Raw product data loaded from unified ETD JSON."
+      - name: etd_contracts_simple
+        description: "Raw contract data loaded from unified ETD JSON."
+      - name: etd_trade_lines
+        description: "Raw trade line data loaded from unified ETD JSON."
